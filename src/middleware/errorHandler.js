@@ -1,3 +1,5 @@
+const multer = require('multer');
+
 // 404 handler for unmatched routes
 function notFound(req, res) {
   res.status(404).json({ message: `Route not found: ${req.method} ${req.originalUrl}` });
@@ -19,6 +21,13 @@ function errorHandler(err, req, res, next) {
   // Invalid ObjectId in a route param or query (e.g. /categories/not-an-id)
   if (err && err.name === 'CastError') {
     return res.status(400).json({ message: `Invalid ${err.path}: ${err.value}` });
+  }
+
+  // Multer upload error (e.g. file too large, unexpected field)
+  if (err instanceof multer.MulterError) {
+    const message =
+      err.code === 'LIMIT_FILE_SIZE' ? 'Image is too large (max 2 MB)' : err.message;
+    return res.status(400).json({ message });
   }
 
   console.error(err.stack || err);

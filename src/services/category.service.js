@@ -1,5 +1,6 @@
 const Category = require('../models/category.model');
 const SubCategory = require('../models/subCategory.model');
+const Product = require('../models/product.model');
 const ApiError = require('../utils/ApiError');
 
 function publicSubCategory(sub) {
@@ -52,7 +53,20 @@ async function remove(id) {
   if (!category) {
     throw new ApiError(404, 'Category not found');
   }
-  // Cascade: a category's subcategories are removed with it.
+
+  const subIds = (await SubCategory.find({ category: category._id }).select('_id')).map(
+    (s) => s._id
+  );
+
+  // Block deletion if any product belongs to one of this category's subcategories.
+  if (subIds.length > 0) {
+    const productCount = await Product.countDocuments({ subCategory: { $in: subIds } });
+    if (productCount > 0) {
+      throw new ApiError(409, `Cannot delete category with ${productCount} related product(s)`);
+    }
+  }
+
+  // No related products: remove the (empty) subcategories, then the category.
   await SubCategory.deleteMany({ category: category._id });
   await category.deleteOne();
 }

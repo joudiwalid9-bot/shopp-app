@@ -1,0 +1,45 @@
+const mongoose = require('mongoose');
+
+const productSchema = new mongoose.Schema(
+  {
+    name: {
+      type: String,
+      required: [true, 'Name is required'],
+      trim: true,
+    },
+    description: {
+      type: String,
+      trim: true,
+      default: '',
+    },
+    size: {
+      type: String,
+      required: [true, 'Size is required'],
+      trim: true,
+    },
+    price: {
+      type: Number,
+      required: [true, 'Price is required'],
+      min: [0, 'Price must be >= 0'],
+    },
+    // URL/path of the uploaded photo, e.g. "/uploads/169....png".
+    image: {
+      type: String,
+      required: [true, 'Image is required'],
+    },
+    // Many-to-one: each product belongs to exactly one subcategory.
+    subCategory: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'SubCategory',
+      required: [true, 'Subcategory is required'],
+      index: true,
+    },
+  },
+  { timestamps: true }
+);
+
+// Text index on name (supports $text search); $regex search is also used
+// for partial/substring matching in the service.
+productSchema.index({ name: 'text' });
+
+module.exports = mongoose.model('Product', productSchema);

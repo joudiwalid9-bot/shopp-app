@@ -1,5 +1,6 @@
 const SubCategory = require('../models/subCategory.model');
 const Category = require('../models/category.model');
+const Product = require('../models/product.model');
 const ApiError = require('../utils/ApiError');
 
 function publicSubCategory(sub) {
@@ -61,6 +62,10 @@ async function remove(id) {
   const sub = await SubCategory.findById(id);
   if (!sub) {
     throw new ApiError(404, 'Subcategory not found');
+  }
+  const productCount = await Product.countDocuments({ subCategory: sub._id });
+  if (productCount > 0) {
+    throw new ApiError(409, `Cannot delete subcategory with ${productCount} related product(s)`);
   }
   await sub.deleteOne();
 }
