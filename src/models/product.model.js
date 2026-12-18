@@ -15,6 +15,7 @@ const productSchema = new mongoose.Schema(
     size: {
       type: String,
       required: [true, 'Size is required'],
+      enum: ['XS', 'S', 'M', 'L', 'XL'],
       trim: true,
     },
     price: {
@@ -26,6 +27,18 @@ const productSchema = new mongoose.Schema(
     image: {
       type: String,
       required: [true, 'Image is required'],
+    },
+    // Denormalized rating summary, recomputed from the Rating collection.
+    ratingAverage: {
+      type: Number,
+      default: 0,
+      min: 0,
+      max: 5,
+    },
+    ratingCount: {
+      type: Number,
+      default: 0,
+      min: 0,
     },
     // Many-to-one: each product belongs to exactly one subcategory.
     subCategory: {

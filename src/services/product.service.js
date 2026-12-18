@@ -21,6 +21,8 @@ function publicProduct(product) {
     size: product.size,
     price: product.price,
     image: product.image,
+    ratingAverage: product.ratingAverage,
+    ratingCount: product.ratingCount,
     subCategory,
   };
 }
