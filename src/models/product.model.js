@@ -23,6 +23,13 @@ const productSchema = new mongoose.Schema(
       required: [true, 'Price is required'],
       min: [0, 'Price must be >= 0'],
     },
+    // Units in stock. A product with stock 0 is considered "unavailable"
+    // (status is derived from this) and cannot be ordered.
+    stock: {
+      type: Number,
+      default: 0,
+      min: [0, 'Stock must be >= 0'],
+    },
     // URL/path of the uploaded photo, e.g. "/uploads/169....png".
     image: {
       type: String,

@@ -21,6 +21,8 @@ function publicProduct(product) {
     size: product.size,
     price: product.price,
     image: product.image,
+    stock: product.stock,
+    status: product.stock > 0 ? 'available' : 'unavailable',
     ratingAverage: product.ratingAverage,
     ratingCount: product.ratingCount,
     subCategory,
@@ -101,7 +103,7 @@ async function update(id, changes, newImageUrl) {
     await assertSubCategoryExists(changes.subCategory);
     product.subCategory = changes.subCategory;
   }
-  ['name', 'description', 'size', 'price'].forEach((field) => {
+  ['name', 'description', 'size', 'price', 'stock'].forEach((field) => {
     if (changes[field] !== undefined) {
       product[field] = changes[field];
     }

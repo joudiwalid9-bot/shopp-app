@@ -30,9 +30,14 @@ async function get(userId) {
 }
 
 async function add(userId, { product, quantity, size }) {
+  const qty = quantity === undefined ? 1 : quantity;
+
   const found = await Product.findById(product);
   if (!found) {
     throw new ApiError(404, 'Product not found');
+  }
+  if (found.stock <= 0) {
+    throw new ApiError(409, 'Product is out of stock');
   }
 
   let cart = await Cart.findOne({ user: userId });
@@ -46,14 +51,14 @@ async function add(userId, { product, quantity, size }) {
   );
 
   if (existing) {
-    existing.quantity += quantity;
+    existing.quantity += qty;
   } else {
     cart.items.push({
       product: found._id,
       name: found.name,
       price: found.price,
       image: found.image,
-      quantity,
+      quantity: qty,
       size,
     });
   }

@@ -1,24 +1,19 @@
-const { z } = require('zod');
+const { body } = require('express-validator');
 const mongoose = require('mongoose');
 
-const name = z.string().trim().min(1, 'Name is required').max(100, 'Name is too long');
-const objectId = z
-  .string()
-  .refine((value) => mongoose.isValidObjectId(value), 'Must be a valid id');
+const isObjectId = (value) => mongoose.isValidObjectId(value);
 
-const createSubCategorySchema = z.object({
-  name,
-  category: objectId,
-});
+const createSubCategorySchema = [
+  body('name').trim().notEmpty().withMessage('Name is required').isLength({ max: 100 }).withMessage('Name is too long'),
+  body('category').trim().custom(isObjectId).withMessage('Must be a valid id'),
+];
 
-const updateSubCategorySchema = z
-  .object({
-    name: name.optional(),
-    category: objectId.optional(),
-  })
-  .refine(
-    (data) => data.name !== undefined || data.category !== undefined,
+const updateSubCategorySchema = [
+  body('name').optional().trim().notEmpty().withMessage('Name is required').isLength({ max: 100 }),
+  body('category').optional().trim().custom(isObjectId).withMessage('Must be a valid id'),
+  body().custom((value) => value.name !== undefined || value.category !== undefined).withMessage(
     'Provide a name or category to update'
-  );
+  ),
+];
 
 module.exports = { createSubCategorySchema, updateSubCategorySchema };

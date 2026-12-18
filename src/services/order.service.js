@@ -1,5 +1,6 @@
 const Order = require('../models/order.model');
 const Cart = require('../models/cart.model');
+const Product = require('../models/product.model');
 const ApiError = require('../utils/ApiError');
 
 const PAGE_SIZE = 10;
@@ -36,6 +37,15 @@ async function place(userId, address) {
   const cart = await Cart.findOne({ user: userId });
   if (!cart || cart.items.length === 0) {
     throw new ApiError(400, 'Cart is empty');
+  }
+
+  // Block checkout if any item is out of stock (or no longer available).
+  for (const item of cart.items) {
+    // eslint-disable-next-line no-await-in-loop
+    const p = await Product.findById(item.product).select('stock name');
+    if (!p || p.stock < item.quantity) {
+      throw new ApiError(400, `"${item.name}" is out of stock`);
+    }
   }
 
   const items = cart.items.map((i) => ({

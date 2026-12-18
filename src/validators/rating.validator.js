@@ -1,11 +1,13 @@
-const { z } = require('zod');
+const { body } = require('express-validator');
 
-const rateSchema = z.object({
-  stars: z.coerce
-    .number()
-    .int('Stars must be a whole number')
-    .min(0, 'Stars must be between 0 and 5')
-    .max(5, 'Stars must be between 0 and 5'),
-});
+const rateSchema = [
+  body('stars')
+    .notEmpty()
+    .withMessage('Stars are required')
+    .bail()
+    .isInt({ min: 0, max: 5 })
+    .withMessage('Stars must be between 0 and 5')
+    .toInt(),
+];
 
 module.exports = { rateSchema };

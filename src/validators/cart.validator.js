@@ -1,21 +1,14 @@
-const { z } = require('zod');
+const { body } = require('express-validator');
 const mongoose = require('mongoose');
 
-const objectId = z
-  .string()
-  .refine((value) => mongoose.isValidObjectId(value), 'Must be a valid id');
-
 const SIZES = ['XS', 'S', 'M', 'L', 'XL'];
-const size = z
-  .string()
-  .trim()
-  .toUpperCase()
-  .pipe(z.enum(SIZES, { error: 'Size must be one of: XS, S, M, L, XL' }));
+const toUpper = (v) => (typeof v === 'string' ? v.toUpperCase() : v);
+const isObjectId = (value) => mongoose.isValidObjectId(value);
 
-const addToCartSchema = z.object({
-  product: objectId,
-  quantity: z.coerce.number().int('Quantity must be a whole number').min(1, 'Quantity must be at least 1').default(1),
-  size,
-});
+const addToCartSchema = [
+  body('product').trim().custom(isObjectId).withMessage('Must be a valid id'),
+  body('quantity').optional().isInt({ min: 1 }).withMessage('Quantity must be at least 1').toInt(),
+  body('size').trim().customSanitizer(toUpper).isIn(SIZES).withMessage('Size must be one of: XS, S, M, L, XL'),
+];
 
 module.exports = { addToCartSchema };

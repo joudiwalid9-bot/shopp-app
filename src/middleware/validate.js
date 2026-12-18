@@ -1,19 +1,24 @@
-// Validates req.body against a zod schema before the request reaches the
-// controller. On failure it responds 400 with the list of field errors; on
-// success it replaces req.body with the parsed, normalized data.
-function validate(schema) {
-  return (req, res, next) => {
-    const result = schema.safeParse(req.body);
+const { validationResult } = require('express-validator');
 
-    if (!result.success) {
-      const errors = result.error.issues.map((issue) => ({
-        field: issue.path.join('.') || 'body',
-        message: issue.message,
+// Runs an array of express-validator chains, then returns 400 with the list
+// of field errors if any failed. Sanitizers in the chains (trim, toInt,
+// case-normalization, etc.) mutate req.body in place on success.
+function validate(chains) {
+  return async (req, res, next) => {
+    for (const chain of chains) {
+      // eslint-disable-next-line no-await-in-loop
+      await chain.run(req);
+    }
+
+    const result = validationResult(req);
+    if (!result.isEmpty()) {
+      const errors = result.array({ onlyFirstError: true }).map((e) => ({
+        field: e.path,
+        message: e.msg,
       }));
       return res.status(400).json({ message: 'Validation failed', errors });
     }
 
-    req.body = result.data;
     return next();
   };
 }

@@ -1,12 +1,8 @@
-const { z } = require('zod');
+const { body } = require('express-validator');
 const mongoose = require('mongoose');
 
-const objectId = z
-  .string()
-  .refine((value) => mongoose.isValidObjectId(value), 'Must be a valid id');
-
-const addToWishlistSchema = z.object({
-  product: objectId,
-});
+const addToWishlistSchema = [
+  body('product').trim().custom((value) => mongoose.isValidObjectId(value)).withMessage('Must be a valid id'),
+];
 
 module.exports = { addToWishlistSchema };

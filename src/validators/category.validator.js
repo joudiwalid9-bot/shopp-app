@@ -1,8 +1,9 @@
-const { z } = require('zod');
+const { body } = require('express-validator');
 
-const name = z.string().trim().min(1, 'Name is required').max(100, 'Name is too long');
+const nameChain = (chain) =>
+  chain.trim().notEmpty().withMessage('Name is required').isLength({ max: 100 }).withMessage('Name is too long');
 
-const createCategorySchema = z.object({ name });
-const updateCategorySchema = z.object({ name });
+const createCategorySchema = [nameChain(body('name'))];
+const updateCategorySchema = [nameChain(body('name'))];
 
 module.exports = { createCategorySchema, updateCategorySchema };

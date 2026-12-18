@@ -1,17 +1,19 @@
-const { z } = require('zod');
+const { body } = require('express-validator');
 
 const { ORDER_STATUSES } = require('../models/order.model');
 
-const placeOrderSchema = z.object({
-  address: z.string().trim().min(5, 'Address is required').max(500, 'Address is too long'),
-});
+const toLower = (v) => (typeof v === 'string' ? v.toLowerCase() : v);
 
-const updateStatusSchema = z.object({
-  status: z
-    .string()
+const placeOrderSchema = [
+  body('address').trim().notEmpty().withMessage('Address is required').isLength({ min: 5, max: 500 }).withMessage('Address is required'),
+];
+
+const updateStatusSchema = [
+  body('status')
     .trim()
-    .toLowerCase()
-    .pipe(z.enum(ORDER_STATUSES, { error: `Status must be one of: ${ORDER_STATUSES.join(', ')}` })),
-});
+    .customSanitizer(toLower)
+    .isIn(ORDER_STATUSES)
+    .withMessage(`Status must be one of: ${ORDER_STATUSES.join(', ')}`),
+];
 
 module.exports = { placeOrderSchema, updateStatusSchema };
