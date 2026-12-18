@@ -16,6 +16,11 @@ function errorHandler(err, req, res, next) {
     return res.status(400).json({ message: err.message });
   }
 
+  // Invalid ObjectId in a route param or query (e.g. /categories/not-an-id)
+  if (err && err.name === 'CastError') {
+    return res.status(400).json({ message: `Invalid ${err.path}: ${err.value}` });
+  }
+
   console.error(err.stack || err);
   const status = err.status || 500;
   return res.status(status).json({ message: err.message || 'Internal Server Error' });
