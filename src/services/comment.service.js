@@ -1,3 +1,5 @@
+const mongoose = require('mongoose');
+
 const Comment = require('../models/comment.model');
 const Product = require('../models/product.model');
 const ApiError = require('../utils/ApiError');
@@ -33,23 +35,42 @@ async function add(productId, userId, text) {
 }
 
 // Public, paginated list of a product's comments (10/page, newest first).
+// Uses a single aggregation pipeline: $facet returns the page of documents
+// and the total count together, and $lookup joins the comment's author.
 async function list(productId, { page } = {}) {
   await assertProductExists(productId);
 
   const current = Math.max(1, Number(page) || 1);
-  const query = { product: productId };
+  const skip = (current - 1) * PAGE_SIZE;
 
-  const [total, docs] = await Promise.all([
-    Comment.countDocuments(query),
-    Comment.find(query)
-      .populate('user', 'name')
-      .sort('-createdAt')
-      .skip((current - 1) * PAGE_SIZE)
-      .limit(PAGE_SIZE),
+  const [result] = await Comment.aggregate([
+    { $match: { product: new mongoose.Types.ObjectId(productId) } },
+    { $sort: { createdAt: -1 } },
+    {
+      $facet: {
+        data: [
+          { $skip: skip },
+          { $limit: PAGE_SIZE },
+          {
+            $lookup: {
+              from: 'users',
+              localField: 'user',
+              foreignField: '_id',
+              as: 'user',
+            },
+          },
+          { $unwind: { path: '$user', preserveNullAndEmptyArrays: true } },
+          { $project: { text: 1, createdAt: 1, 'user._id': 1, 'user.name': 1 } },
+        ],
+        totalCount: [{ $count: 'count' }],
+      },
+    },
   ]);
 
+  const total = result.totalCount.length > 0 ? result.totalCount[0].count : 0;
+
   return {
-    data: docs.map(publicComment),
+    data: result.data.map(publicComment),
     page: current,
     pageSize: PAGE_SIZE,
     total,
