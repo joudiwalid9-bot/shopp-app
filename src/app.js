@@ -2,15 +2,21 @@ const path = require('path');
 
 const express = require('express');
 const cors = require('cors');
+const helmet = require('helmet');
 const morgan = require('morgan');
 
+const config = require('./config');
 const routes = require('./routes');
 const { notFound, errorHandler } = require('./middleware/errorHandler');
 
 const app = express();
 
-// Core middleware
-app.use(cors());
+// Security headers. Allow cross-origin loading of /uploads images so the
+// frontend (a different origin) can display product photos.
+app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
+
+// Core middleware. CORS is restricted to the configured client origin.
+app.use(cors({ origin: config.clientUrl, credentials: true }));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(morgan('dev'));
