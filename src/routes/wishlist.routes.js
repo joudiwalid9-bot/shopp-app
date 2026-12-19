@@ -3,12 +3,12 @@ const express = require('express');
 const controller = require('../controllers/wishlist.controller');
 const validate = require('../middleware/validate');
 const { addToWishlistSchema } = require('../validators/wishlist.validator');
-const { protect } = require('../middleware/auth');
+const { protect, customerOnly } = require('../middleware/auth');
 
 const router = express.Router();
 
-// Every wishlist route requires a logged-in user and acts on their own wishlist.
-router.use(protect);
+// Wishlist is only for registered customers (not admins), on their own wishlist.
+router.use(protect, customerOnly);
 
 router.get('/', controller.get);
 router.post('/', validate(addToWishlistSchema), controller.add);

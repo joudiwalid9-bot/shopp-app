@@ -39,4 +39,16 @@ function admin(req, res, next) {
   return next();
 }
 
-module.exports = { protect, authorize, admin };
+// Customer-only guard. Must run after `protect`. Admins manage the shop but
+// cannot shop: no cart, wishlist, checkout, or order history of their own.
+function customerOnly(req, res, next) {
+  if (!req.user) {
+    return res.status(401).json({ message: 'Not authenticated' });
+  }
+  if (req.user.role === 'admin') {
+    return res.status(403).json({ message: 'Admins cannot shop. Please use a customer account.' });
+  }
+  return next();
+}
+
+module.exports = { protect, authorize, admin, customerOnly };

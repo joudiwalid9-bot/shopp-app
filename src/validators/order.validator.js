@@ -1,6 +1,6 @@
 const { body } = require('express-validator');
 
-const { ORDER_STATUSES } = require('../models/order.model');
+const { ADMIN_SETTABLE_STATUSES } = require('../models/order.model');
 
 const toLower = (v) => (typeof v === 'string' ? v.toLowerCase() : v);
 
@@ -12,8 +12,8 @@ const updateStatusSchema = [
   body('status')
     .trim()
     .customSanitizer(toLower)
-    .isIn(ORDER_STATUSES)
-    .withMessage(`Status must be one of: ${ORDER_STATUSES.join(', ')}`),
+    .isIn(ADMIN_SETTABLE_STATUSES)
+    .withMessage(`Status must be one of: ${ADMIN_SETTABLE_STATUSES.join(', ')}`),
 ];
 
 module.exports = { placeOrderSchema, updateStatusSchema };

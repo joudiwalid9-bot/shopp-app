@@ -1,0 +1,120 @@
+/*
+  Design tokens for "Tag" — a small clothing shop.
+  Identity: boutique apparel, borrowing from the physical retail world
+  (hang-tags, stamped prices, ledger paper). Sage-tinted paper, deep bottle
+  green, a restrained brass accent. Two themes, one variable contract.
+*/
+
+:root {
+  color-scheme: light;
+
+  /* Surfaces & ink */
+  --bg: #e8ebe4;
+  --bg-2: #eef1ea;
+  --surface: #f9faf6;
+  --surface-2: #f1f3ec;
+  --ink: #1b241f;
+  --muted: #515b53;
+  --faint: #78827a;
+  --line: #d4dacf;
+  --line-strong: #bfc7b8;
+
+  /* Brand (deep bottle green) */
+  --brand: #2f5d4a;
+  --brand-ink: #26493a;
+  --brand-on: #f7f9f4;
+
+  /* Accent (brass) — the hang-tag / price stamp. Used sparingly. */
+  --accent: #a2701c;
+  --accent-ink: #855c14;
+
+  /* Status */
+  --danger: #9d3a2c;
+  --danger-on: #fbf1ef;
+  --warn: #9a6b16;
+  --good: #2f6b4f;
+
+  /* Hang-tag */
+  --tag-bg: #2f3a31;
+  --tag-ink: #f2efe3;
+  --tag-hole: var(--surface);
+
+  /* Shape & depth */
+  --radius: 5px;
+  --radius-lg: 12px;
+  --radius-pill: 999px;
+  --shadow-1: 0 1px 2px rgba(20, 30, 22, 0.06), 0 1px 1px rgba(20, 30, 22, 0.04);
+  --shadow-2: 0 10px 30px -16px rgba(18, 28, 20, 0.35);
+  --ring: 0 0 0 3px rgba(47, 93, 74, 0.28);
+
+  /* Type */
+  --font-display: 'Fraunces', Georgia, 'Times New Roman', serif;
+  --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'Spline Sans Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+
+  /* Layout */
+  --maxw: 1160px;
+  --nav-h: 68px;
+  --z-nav: 40;
+  --z-overlay: 60;
+  --z-toast: 80;
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  --bg: #10130e;
+  --bg-2: #161a13;
+  --surface: #191e16;
+  --surface-2: #21271e;
+  --ink: #e9ebe1;
+  --muted: #a3ac9d;
+  --faint: #828c7e;
+  --line: #2b3226;
+  --line-strong: #3a4433;
+
+  --brand: #74b18f;
+  --brand-ink: #8bc5a3;
+  --brand-on: #0f140e;
+
+  --accent: #d6ab4e;
+  --accent-ink: #e3bd66;
+
+  --danger: #db7b69;
+  --danger-on: #1a0f0d;
+  --warn: #d7ab54;
+  --good: #74b18f;
+
+  --tag-bg: #e9e4d2;
+  --tag-ink: #20261c;
+  --tag-hole: var(--surface);
+
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-2: 0 14px 34px -18px rgba(0, 0, 0, 0.7);
+  --ring: 0 0 0 3px rgba(116, 177, 143, 0.35);
+}
+
+/* Respect the OS preference before JS runs, to avoid a flash.
+   ThemeContext still owns the final decision + the data-theme attribute. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    color-scheme: dark;
+    --bg: #10130e;
+    --bg-2: #161a13;
+    --surface: #191e16;
+    --surface-2: #21271e;
+    --ink: #e9ebe1;
+    --muted: #a3ac9d;
+    --faint: #828c7e;
+    --line: #2b3226;
+    --line-strong: #3a4433;
+    --brand: #74b18f;
+    --brand-ink: #8bc5a3;
+    --brand-on: #0f140e;
+    --accent: #d6ab4e;
+    --accent-ink: #e3bd66;
+    --danger: #db7b69;
+    --tag-bg: #e9e4d2;
+    --tag-ink: #20261c;
+  }
+}

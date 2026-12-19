@@ -1,4 +1,4 @@
-const { body } = require('express-validator');
+const { body, param } = require('express-validator');
 const mongoose = require('mongoose');
 
 const SIZES = ['XS', 'S', 'M', 'L', 'XL'];
@@ -11,4 +11,13 @@ const addToCartSchema = [
   body('size').trim().customSanitizer(toUpper).isIn(SIZES).withMessage('Size must be one of: XS, S, M, L, XL'),
 ];
 
-module.exports = { addToCartSchema };
+const updateCartItemSchema = [
+  param('itemId').custom(isObjectId).withMessage('Must be a valid id'),
+  body('quantity').isInt({ min: 1 }).withMessage('Quantity must be at least 1').toInt(),
+];
+
+const cartItemParamSchema = [
+  param('itemId').custom(isObjectId).withMessage('Must be a valid id'),
+];
+
+module.exports = { addToCartSchema, updateCartItemSchema, cartItemParamSchema };

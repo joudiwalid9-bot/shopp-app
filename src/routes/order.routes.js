@@ -3,18 +3,18 @@ const express = require('express');
 const controller = require('../controllers/order.controller');
 const validate = require('../middleware/validate');
 const { placeOrderSchema, updateStatusSchema } = require('../validators/order.validator');
-const { protect, admin } = require('../middleware/auth');
+const { protect, admin, customerOnly } = require('../middleware/auth');
 
 const router = express.Router();
 
 // All order routes require a logged-in (registered) user.
 router.use(protect);
 
-// Checkout
-router.post('/', validate(placeOrderSchema), controller.place);
+// Checkout — customers only (admins cannot shop).
+router.post('/', customerOnly, validate(placeOrderSchema), controller.place);
 
-// Own history (literal paths declared before "/:id")
-router.get('/mine', controller.myOrders);
+// Own history — customers only (admins use the admin orders view).
+router.get('/mine', customerOnly, controller.myOrders);
 
 // Admin: all orders
 router.get('/admin', admin, controller.allOrders);
@@ -23,8 +23,8 @@ router.get('/admin', admin, controller.allOrders);
 router.get('/:id', controller.getOne);
 router.get('/:id/invoice', controller.invoice);
 
-// Admin: update status | Customer (owner) or admin: cancel
+// Admin: update status | Customer (owner only): cancel
 router.patch('/:id/status', admin, validate(updateStatusSchema), controller.updateStatus);
-router.patch('/:id/cancel', controller.cancel);
+router.patch('/:id/cancel', customerOnly, controller.cancel);
 
 module.exports = router;

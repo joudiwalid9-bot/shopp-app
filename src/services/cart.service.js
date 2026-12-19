@@ -67,9 +67,46 @@ async function add(userId, { product, quantity, size }) {
   return shapeCart(cart);
 }
 
+async function setQuantity(userId, itemId, quantity) {
+  const cart = await Cart.findOne({ user: userId });
+  if (!cart) {
+    throw new ApiError(404, 'Cart not found');
+  }
+  const item = cart.items.id(itemId);
+  if (!item) {
+    throw new ApiError(404, 'Item is not in your cart');
+  }
+
+  const product = await Product.findById(item.product);
+  if (!product || product.stock <= 0) {
+    throw new ApiError(409, 'Product is out of stock');
+  }
+  if (quantity > product.stock) {
+    throw new ApiError(409, `Only ${product.stock} left in stock`);
+  }
+
+  item.quantity = quantity;
+  await cart.save();
+  return shapeCart(cart);
+}
+
+async function removeItem(userId, itemId) {
+  const cart = await Cart.findOne({ user: userId });
+  if (!cart) {
+    throw new ApiError(404, 'Cart not found');
+  }
+  const item = cart.items.id(itemId);
+  if (!item) {
+    throw new ApiError(404, 'Item is not in your cart');
+  }
+  cart.items.pull(itemId);
+  await cart.save();
+  return shapeCart(cart);
+}
+
 async function clear(userId) {
   await Cart.updateOne({ user: userId }, { $set: { items: [] } }, { upsert: true });
   return get(userId);
 }
 
-module.exports = { get, add, clear };
+module.exports = { get, add, setQuantity, removeItem, clear };

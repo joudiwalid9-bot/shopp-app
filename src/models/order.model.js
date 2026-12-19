@@ -1,13 +1,9 @@
 const mongoose = require('mongoose');
 
-const ORDER_STATUSES = [
-  'received',
-  'preparing',
-  'out for delivery',
-  'delivered',
-  'rejected',
-  'cancelled',
-];
+// 'cancelled' is only ever set by the customer's cancel action, never by an
+// admin status update. Admins move an order through the other statuses.
+const ORDER_STATUSES = ['received', 'preparing', 'out for delivery', 'delivered', 'cancelled'];
+const ADMIN_SETTABLE_STATUSES = ORDER_STATUSES.filter((s) => s !== 'cancelled');
 
 // Line snapshot taken from the cart at checkout time.
 const orderItemSchema = new mongoose.Schema(
@@ -50,3 +46,4 @@ const orderSchema = new mongoose.Schema(
 
 module.exports = mongoose.model('Order', orderSchema);
 module.exports.ORDER_STATUSES = ORDER_STATUSES;
+module.exports.ADMIN_SETTABLE_STATUSES = ADMIN_SETTABLE_STATUSES;

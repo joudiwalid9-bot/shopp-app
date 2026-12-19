@@ -18,6 +18,26 @@ async function add(req, res, next) {
   }
 }
 
+// PATCH /api/cart/:itemId  body: { quantity }
+async function setItem(req, res, next) {
+  try {
+    return res.json(
+      await cartService.setQuantity(req.user.id, req.params.itemId, req.body.quantity)
+    );
+  } catch (err) {
+    return next(err);
+  }
+}
+
+// DELETE /api/cart/:itemId  (remove a single line)
+async function removeItem(req, res, next) {
+  try {
+    return res.json(await cartService.removeItem(req.user.id, req.params.itemId));
+  } catch (err) {
+    return next(err);
+  }
+}
+
 // DELETE /api/cart  (clear the cart)
 async function clear(req, res, next) {
   try {
@@ -27,4 +47,4 @@ async function clear(req, res, next) {
   }
 }
 
-module.exports = { get, add, clear };
+module.exports = { get, add, setItem, removeItem, clear };

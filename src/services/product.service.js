@@ -3,9 +3,10 @@ const fs = require('fs');
 
 const Product = require('../models/product.model');
 const SubCategory = require('../models/subCategory.model');
+const Order = require('../models/order.model');
 const ApiError = require('../utils/ApiError');
 
-const PAGE_SIZE = 10;
+const PAGE_SIZE = 5;
 const UPLOAD_DIR = path.join(process.cwd(), 'uploads');
 
 function publicProduct(product) {
@@ -124,6 +125,17 @@ async function remove(id) {
   if (!product) {
     throw new ApiError(404, 'Product not found');
   }
+
+  // Preserve order history: a product referenced by any order can't be deleted.
+  // Set its stock to 0 to make it unavailable instead.
+  const referenced = await Order.exists({ 'items.product': id });
+  if (referenced) {
+    throw new ApiError(
+      409,
+      'Cannot delete a product that has orders. Set its stock to 0 to make it unavailable instead.'
+    );
+  }
+
   await product.deleteOne();
   deleteImageFile(product.image);
 }

@@ -1,7 +1,7 @@
 const Order = require('../models/order.model');
 
-// Cancelled/rejected orders don't count as sales.
-const EXCLUDED = ['cancelled', 'rejected'];
+// Cancelled orders don't count as sales.
+const EXCLUDED = ['cancelled'];
 
 async function getStats() {
   // Total sales + number of counted (paid) orders.
